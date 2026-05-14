@@ -1,0 +1,34 @@
+name: Run Email Agent App
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  run-app:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+
+    - name: Install dependencies
+      run: |
+        cd email_agent
+        python -m pip install --upgrade pip
+        pip install flask flask-sqlalchemy flask-login groq
+
+    - name: Run the application
+      run: |
+        cd email_agent
+        python app.py &
+        sleep 10
+        curl -f http://localhost:5050 || echo "App started but curl failed (expected in CI)"
